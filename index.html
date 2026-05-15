@@ -1,157 +1,173 @@
 <!DOCTYPE html>
-<html lang="en">
+<html>
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Finance Tracker + Dates</title>
+    <title>Finance Pro</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <style>
-        :root { --bg: #f4f7f6; --card: #ffffff; --primary: #2c3e50; --in: #27ae60; --out: #e74c3c; }
-        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); margin: 0; padding: 12px; }
-        .card { background: var(--card); padding: 15px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); margin-bottom: 15px; }
-        h2 { margin: 0 0 12px 0; font-size: 1.1rem; color: var(--primary); }
-        .stats { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
-        .stat-box { flex: 1; padding: 10px; border-radius: 8px; text-align: center; }
-        .stat-label { font-size: 0.7rem; display: block; margin-bottom: 3px; font-weight: bold; }
-        .stat-val { font-size: 1rem; font-weight: bold; }
-        
-        input, select, button { width: 100%; padding: 12px; margin: 6px 0; border: 1px solid #ddd; border-radius: 8px; font-size: 1rem; box-sizing: border-box; }
-        .btn-save { background: var(--primary); color: white; border: none; font-weight: bold; margin-top: 10px; }
-        .btn-export { background: #95a5a6; color: white; border: none; font-size: 0.8rem; }
-        
-        .history-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; margin-top: 5px; }
-        .history-table th { text-align: left; color: #7f8c8d; border-bottom: 1px solid #eee; padding: 5px; }
-        .history-table td { padding: 8px 5px; border-bottom: 1px solid #f9f9f9; }
-        .amt-in { color: var(--in); font-weight: bold; }
-        .amt-out { color: var(--out); font-weight: bold; }
-        .date-col { color: #95a5a6; font-size: 0.75rem; white-space: nowrap; }
+        body { font-family: sans-serif; padding: 15px; background: #f0f2f5; color: #1c1e21; }
+        .card { background: white; padding: 15px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); margin-bottom: 15px; }
+        h2 { margin-top: 0; font-size: 1.2rem; color: #007bff; }
+        label { font-size: 0.85rem; font-weight: bold; display: block; margin-top: 10px; }
+        input, select, button { width: 100%; padding: 12px; margin: 5px 0; border-radius: 8px; border: 1px solid #ddd; box-sizing: border-box; font-size: 16px; }
+        button { background: #007bff; color: white; border: none; font-weight: bold; transition: 0.2s; }
+        button:active { background: #0056b3; transform: scale(0.98); }
+        .summary-box { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+        .stat { background: #e9ecef; padding: 10px; border-radius: 8px; text-align: center; }
+        .stat div { font-size: 0.8rem; color: #666; }
+        .stat span { font-size: 1.1rem; font-weight: bold; color: #28a745; }
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; font-size: 0.9rem; }
+        th, td { border-bottom: 1px solid #eee; padding: 10px 5px; text-align: left; }
+        .del-btn { background: #ff4d4d; width: 28px; height: 28px; padding: 0; border-radius: 50%; font-size: 12px; }
     </style>
 </head>
 <body>
 
-<div class="card">
-    <h2>Monthly Summary</h2>
-    <div class="stats">
-        <div class="stat-box" style="background: #ebfaf0;"><span class="stat-label">INCOME</span><span id="monIn" class="stat-val amt-in">$0</span></div>
-        <div class="stat-box" style="background: #fdf2f2;"><span class="stat-label">EXPENSE</span><span id="monOut" class="stat-val amt-out">$0</span></div>
+    <div class="card">
+        <h2>Add Entry</h2>
+        <label>Account</label>
+        <select id="account">
+            <option value="Main">Main Account</option>
+            <option value="813">813 Account</option>
+        </select>
+
+        <label>Category</label>
+        <select id="category">
+            <option value="Food">Food</option>
+            <option value="Transport">Transport</option>
+            <option value="Ix">Ix (Income)</option>
+            <option value="Others">Others</option>
+        </select>
+
+        <label>Amount & Date</label>
+        <input type="number" id="amount" placeholder="Amount ($)" inputmode="decimal">
+        <input type="date" id="entryDate">
+        
+        <button onclick="addEntry()">Save to History</button>
     </div>
-</div>
 
-<div class="card">
-    <h2>New Entry</h2>
-    <input type="date" id="entryDate">
-    <select id="acc" onchange="updateCats()">
-        <option value="813">Account: 813</option>
-        <option value="Main">Account: Main</option>
-    </select>
-    <select id="type" onchange="updateCats()">
-        <option value="out">Expense (-)</option>
-        <option value="in">Income (+)</option>
-    </select>
-    <select id="cat"></select>
-    <input type="number" id="amt" placeholder="Amount ($)" inputmode="decimal">
-    <input type="text" id="note" placeholder="Note (optional)">
-    <button class="btn-save" onclick="saveData()">Save Record</button>
-</div>
+    <div class="card">
+        <h2>Reports & Search</h2>
+        <label>Filter by Account</label>
+        <select id="filterAccount" onchange="updateUI()">
+            <option value="All">All Accounts</option>
+            <option value="Main">Main Account Only</option>
+            <option value="813">813 Account Only</option>
+        </select>
 
-<div class="card">
-    <h2>Recent History</h2>
-    <table class="history-table">
-        <thead>
-            <tr>
-                <th>Date</th>
-                <th>Category</th>
-                <th>Amount</th>
-            </tr>
-        </thead>
-        <tbody id="historyBody"></tbody>
-    </table>
-    <button class="btn-export" style="margin-top:15px" onclick="exportCSV()">Download CSV Report</button>
-</div>
+        <div class="summary-box">
+            <div class="stat">
+                <div>Monthly Total</div>
+                <span id="monthTotal">$0</span>
+            </div>
+            <div class="stat">
+                <div>Fiscal Year (Apr-Mar)</div>
+                <span id="yearTotal">$0</span>
+            </div>
+        </div>
+    </div>
 
-<script>
-    // Set default date to today
-    document.getElementById('entryDate').valueAsDate = new Date();
+    <div class="card">
+        <h2>History</h2>
+        <table id="history">
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Acc.</th>
+                    <th>Cat.</th>
+                    <th>Amt</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody id="historyBody"></tbody>
+        </table>
+    </div>
 
-    let records = JSON.parse(localStorage.getItem('myFin_v3') || '[]');
-    const cats = {
-        '813': {
-            in: ['cash', 'BB', 'kpay', 'central lab', 'TST lab', 'others'],
-            out: ['med', 'office rent', 'own', 'Transport', 'Social', 'E1', 'E2']
-        },
-        'Main': {
-            in: ['A', 'B', 'C'],
-            out: ['ADL', 'tax', 'insurance', 'utilities', 'social', 'trips', 'hobby', 'E1', 'E2']
+    <script>
+        // Set default date to today
+        document.getElementById('entryDate').valueAsDate = new Date();
+
+        let data = JSON.parse(localStorage.getItem('financeDataV2')) || [];
+
+        function updateUI() {
+            const tbody = document.getElementById('historyBody');
+            const filterAcc = document.getElementById('filterAccount').value;
+            tbody.innerHTML = "";
+            
+            let mTotal = 0;
+            let yTotal = 0;
+            const now = new Date();
+            const currentMonth = now.getMonth();
+            const currentFullYear = now.getFullYear();
+
+            // Sort data by date (newest first)
+            data.sort((a, b) => new Date(b.date) - new Date(a.date));
+
+            data.forEach((entry, index) => {
+                const eDate = new Date(entry.date);
+                const eMonth = eDate.getMonth();
+                const eYear = eDate.getFullYear();
+
+                // 1. Filter Logic
+                if (filterAcc !== "All" && entry.acc !== filterAcc) return;
+
+                // 2. Monthly Calculation (Current Month)
+                if (eMonth === currentMonth && eYear === currentFullYear) {
+                    mTotal += parseFloat(entry.amt);
+                }
+
+                // 3. Fiscal Year Calculation (Apr 1 to Mar 31)
+                // If we are in Jan/Feb/Mar, fiscal year started last year.
+                // If we are in Apr-Dec, fiscal year started this year.
+                let fiscalStartYear = currentMonth < 3 ? currentFullYear - 1 : currentFullYear;
+                let entryIsAfterAprStart = (eYear === fiscalStartYear && eMonth >= 3) || (eYear === fiscalStartYear + 1 && eMonth < 3);
+                
+                if (entryIsAfterAprStart) {
+                    yTotal += parseFloat(entry.amt);
+                }
+
+                // Create Table Row
+                let row = tbody.insertRow();
+                row.insertCell(0).innerText = entry.date.split('-').slice(1).join('/'); // MM/DD format
+                row.insertCell(1).innerText = entry.acc;
+                row.insertCell(2).innerText = entry.cat;
+                row.insertCell(3).innerText = "$" + parseFloat(entry.amt).toFixed(0);
+                
+                let delCell = row.insertCell(4);
+                let btn = document.createElement("button");
+                btn.innerText = "✕";
+                btn.className = "del-btn";
+                btn.onclick = () => deleteEntry(index);
+                delCell.appendChild(btn);
+            });
+
+            document.getElementById('monthTotal').innerText = "$" + mTotal.toFixed(0);
+            document.getElementById('yearTotal').innerText = "$" + yTotal.toFixed(0);
+            localStorage.setItem('financeDataV2', JSON.stringify(data));
         }
-    };
 
-    function updateCats() {
-        const a = document.getElementById('acc').value;
-        const t = document.getElementById('type').value;
-        document.getElementById('cat').innerHTML = cats[a][t].map(c => `<option value="${c}">${c}</option>`).join('');
-    }
+        function addEntry() {
+            const amt = document.getElementById('amount').value;
+            const cat = document.getElementById('category').value;
+            const acc = document.getElementById('account').value;
+            const date = document.getElementById('entryDate').value;
 
-    function saveData() {
-        const amt = parseFloat(document.getElementById('amt').value);
-        if (!amt) return alert("Enter amount");
-        
-        const record = {
-            date: document.getElementById('entryDate').value,
-            acc: document.getElementById('acc').value,
-            type: document.getElementById('type').value,
-            cat: document.getElementById('cat').value,
-            amt: amt,
-            note: document.getElementById('note').value
-        };
-        
-        records.push(record);
-        // Sort by date so history looks right
-        records.sort((a, b) => new Date(b.date) - new Date(a.date));
-        localStorage.setItem('myFin_v3', JSON.stringify(records));
-        
-        document.getElementById('amt').value = '';
-        document.getElementById('note').value = '';
-        render();
-    }
-
-    function render() {
-        const now = new Date();
-        const currentMonth = now.getMonth();
-        const currentYear = now.getFullYear();
-
-        let mi = 0, mo = 0;
-        records.forEach(r => {
-            const rd = new Date(r.date);
-            if(rd.getMonth() === currentMonth && rd.getFullYear() === currentYear) {
-                if(r.type === 'in') mi += r.amt; else mo += r.amt;
+            if (amt && date) {
+                data.push({ amt, cat, acc, date });
+                document.getElementById('amount').value = '';
+                updateUI();
+            } else {
+                alert("Please enter an amount and date");
             }
-        });
+        }
 
-        document.getElementById('monIn').innerText = '$' + mi.toFixed(2);
-        document.getElementById('monOut').innerText = '$' + mo.toFixed(2);
+        function deleteEntry(index) {
+            if (confirm("Delete this entry?")) {
+                data.splice(index, 1);
+                updateUI();
+            }
+        }
 
-        const body = document.getElementById('historyBody');
-        body.innerHTML = records.slice(0, 10).map(r => {
-            const displayDate = r.date.split('-').slice(1).join('/'); // MM/DD format
-            return `<tr>
-                <td class="date-col">${displayDate}</td>
-                <td><strong>${r.acc}</strong><br>${r.cat}</td>
-                <td class="${r.type === 'in' ? 'amt-in' : 'amt-out'}">${r.type === 'in' ? '+' : '-'}${r.amt}</td>
-            </tr>`;
-        }).join('');
-    }
-
-    function exportCSV() {
-        let csv = "Date,Account,Type,Category,Amount,Note\n";
-        records.forEach(r => { csv += `${r.date},${r.acc},${r.type},${r.cat},${r.amt},"${r.note}"\n`; });
-        const blob = new Blob([csv], { type: 'text/csv' });
-        const url = window.URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url; a.download = 'finances.csv'; a.click();
-    }
-
-    updateCats();
-    render();
-</script>
-
+        updateUI();
+    </script>
 </body>
 </html>
